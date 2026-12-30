@@ -115,6 +115,15 @@ export class DirectWechatConnector implements SourceConnector {
       });
     }
 
+    // Captcha interstitial redirects are not article paths — surface the real condition.
+    if (page.finalUrl.includes("wappoc_appmsgcaptcha")) {
+      throw new ConnectorError(
+        "CAPTCHA_REQUIRED",
+        "WeChat redirected to a captcha page; retry later or open the URL in a browser",
+        { retryable: true, needsUserAction: true },
+      );
+    }
+
     // Redirects must not turn the injected fetcher into an SSRF primitive.
     const finalUrl = parseWechatArticleUrl(page.finalUrl);
     const identity = deriveStableArticleIdentity(finalUrl.url);
