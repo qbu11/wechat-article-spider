@@ -10,6 +10,11 @@ export class DefaultWechatFetcher implements WechatPageFetcher {
     const response = await safeFetchText(url, {
       allowedHosts: WECHAT_HOSTS,
       maxBytes: 8 * 1024 * 1024,
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "accept-language": "zh-CN,zh;q=0.9",
+      },
       ...(options.signal ? { signal: options.signal } : {}),
     });
     return {

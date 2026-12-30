@@ -36,6 +36,29 @@ describe("DirectWechatConnector", () => {
     expect(result.source.articleId).toBe(result.article.id);
   });
 
+  it("reports CAPTCHA_REQUIRED instead of INVALID_INPUT for captcha redirects", async () => {
+    const captchaUrl =
+      "https://mp.weixin.qq.com/mp/wappoc_appmsgcaptcha?poc_token=abc&target_url=" +
+      encodeURIComponent(articleUrl);
+    const connector = new DirectWechatConnector(
+      {
+        fetch: async (requestedUrl) => ({
+          requestedUrl,
+          finalUrl: captchaUrl,
+          status: 200,
+          html: "<html>请输入验证码</html>",
+        }),
+      },
+      { parse: () => ({ title: "never reached" }) },
+    );
+
+    await expect(connector.readArticle(articleUrl, context)).rejects.toMatchObject({
+      code: "CAPTCHA_REQUIRED",
+      retryable: true,
+      needsUserAction: true,
+    });
+  });
+
   it("rejects a redirect outside the WeChat article host", async () => {
     const connector = new DirectWechatConnector(
       {
